@@ -4,7 +4,7 @@
  * Description: Добавляет локальную коллекцию иконок Lucide в стандартный блок Icon WordPress.
  * Author: Valera Vilks
  * Author URI: https://valeravilks.ru
- * Version: 1.0.1
+ * Version: 1.0.2
  * Requires at least: 7.1
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later

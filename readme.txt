@@ -1,7 +1,7 @@
 === Celestial Icons ===
 Requires at least: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPL-2.0-or-later
 
 The Lucide collection for the native WordPress Icon block.

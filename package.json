@@ -1,6 +1,6 @@
 {
   "name": "celestial-icons",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Lucide collection for WordPress core/icon",
   "license": "GPL-2.0-or-later",
@@ -19,6 +19,6 @@
     "svgpath": "2.6.0"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   }
 }

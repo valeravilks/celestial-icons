@@ -5,7 +5,7 @@
  * Требует CELESTIAL_RELEASE_FIXTURE=true и WP_ENVIRONMENT_TYPE=local.
  * Меняет файлы и базу только одноразовой установки, не запускайте на рабочем сайте.
  */
-if ( ! defined( 'CELESTIAL_RELEASE_FIXTURE' ) || true !== CELESTIAL_RELEASE_FIXTURE || 'local' !== wp_get_environment_type() ) {
+if ( ! defined( 'WP_CLI' ) || ! WP_CLI || ! defined( 'CELESTIAL_RELEASE_FIXTURE' ) || true !== CELESTIAL_RELEASE_FIXTURE || 'local' !== wp_get_environment_type() ) {
 	throw new RuntimeException( 'Only a disposable local release fixture is permitted.' );
 }
 $slug = 'celestial-icons';
@@ -20,15 +20,17 @@ if ( ! is_string( $main ) || ! preg_match( '/\* Version:\s*(\S+)/', $main, $matc
 	throw new RuntimeException( 'Missing plugin version in ZIP.' );
 }
 $version = $match[1];
-wp_set_current_user( 1 );
 $file = $slug . '/' . $slug . '.php';
 $installed = WP_PLUGIN_DIR . '/' . $file;
-if ( ! is_plugin_active( $file ) ) { activate_plugin( $file, '', false, true ); }
-if ( is_link( dirname( $installed ) ) || 0 === strpos( realpath( $installed ), realpath( dirname( __DIR__ ) ) . '/' ) ) {
-	throw new RuntimeException( 'Refusing to replace the source checkout.' );
+$wp_root = realpath( ABSPATH );
+$plugin_root = realpath( WP_PLUGIN_DIR );
+$plugin_path = realpath( $installed );
+$source_root = realpath( dirname( __DIR__ ) );
+if ( ! $wp_root || $plugin_root !== $wp_root . '/wp-content/plugins' ||
+	$plugin_path !== $plugin_root . '/' . $file || is_link( dirname( $installed ) ) || is_link( $installed ) ||
+	( $source_root && 0 === strpos( $plugin_path, $source_root . '/' ) ) ) {
+	throw new RuntimeException( 'Refusing to replace files outside the disposable physical WordPress installation.' );
 }
-file_put_contents( $installed, preg_replace( '/(\* Version:\s*)\S+/', '${1}0.0.0', file_get_contents( $installed ), 1 ) );
-wp_clean_plugins_cache();
 $repo = 'https://github.com/valeravilks/' . $slug;
 $package = $repo . '/releases/download/v' . $version . '/' . $slug . '-' . $version . '.zip';
 add_filter( 'pre_http_request', static function( $pre, $request, $url ) use ( $repo, $slug, $version, $package ) {
@@ -46,6 +48,13 @@ add_filter( 'pre_http_request', static function( $pre, $request, $url ) use ( $r
 		'headers' => array(), 'body' => wp_json_encode( $body ), 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(),
 	);
 }, 99, 3 );
+wp_set_current_user( 1 );
+if ( ! is_plugin_active( $file ) ) {
+	$activated = activate_plugin( $file, '', false, true );
+	if ( is_wp_error( $activated ) ) { throw new RuntimeException( $activated->get_error_message() ); }
+}
+file_put_contents( $installed, preg_replace( '/(\* Version:\s*)\S+/', '${1}0.0.0', file_get_contents( $installed ), 1 ) );
+wp_clean_plugins_cache();
 delete_site_transient( 'update_plugins' );
 wp_update_plugins();
 $updates = get_site_transient( 'update_plugins' );

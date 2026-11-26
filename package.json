@@ -1,0 +1,24 @@
+{
+  "name": "celestial-icons",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Lucide collection for WordPress core/icon",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "build": "node scripts/build-icons.cjs",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "test:integration": "wp-env run cli wp eval-file wp-content/plugins/celestial-icons/tests/integration.php",
+    "package": "node scripts/package.cjs"
+  },
+  "devDependencies": {
+    "@wordpress/env": "11.17.0",
+    "@xmldom/xmldom": "0.9.12",
+    "lucide-static": "1.55.0",
+    "pathkit-wasm": "1.0.0",
+    "svgpath": "2.6.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

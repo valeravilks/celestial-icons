@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.wp-env.override.json
+
+.DS_Store
+
+/dist/
+/assets/
